@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mouse Tracker</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 50px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Mouse Movement Data Collector</h2>
+    <p>Click "Start" and move your mouse around</p>
+
+    <button onclick="startTracking()">Start</button>
+    <button onclick="stopTracking()">Stop</button>
+    <button onclick="downloadData()">Download Data</button>
+
+    <script>
+        let data = [];
+        let tracking = false;
+
+        function startTracking() {
+            data = [];
+            tracking = true;
+            alert("Tracking Started!");
+        }
+
+        function stopTracking() {
+            tracking = false;
+            alert("Tracking Stopped!");
+        }
+
+        document.addEventListener("mousemove", (e) => {
+            if (!tracking) return;
+
+            data.push({
+                x: e.clientX,
+                y: e.clientY,
+                time: Date.now()
+            });
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!tracking) return;
+
+            data.push({
+                type: "click",
+                x: e.clientX,
+                y: e.clientY,
+                time: Date.now()
+            });
+        });
+
+        function downloadData() {
+            if (data.length === 0) {
+                alert("No data to download!");
+                return;
+            }
+
+            let blob = new Blob([JSON.stringify(data, null, 2)], {
+                type: "application/json"
+            });
+
+            let a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "mouse_data.json";
+            a.click();
+        }
+    </script>
+
+</body>
+</html>
